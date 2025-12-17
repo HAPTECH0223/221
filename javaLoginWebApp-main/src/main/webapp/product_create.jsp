@@ -12,8 +12,8 @@
 </head>
 <body>
 <h2>Create Product</h2>
-<p><a href="<c:url value='/product_read.jsp' />">Back to list</a></p>
-<form action="<c:url value='/product_create.jsp' />" method="post">
+<p><a href="<c:url value='/product/read' />">Back to list</a></p>
+<form action="<c:url value='/products' />" method="post">
     Name: <input name="name" required><br>
     Description: <input name="description" required><br>
     Color: <input name="color" required><br>

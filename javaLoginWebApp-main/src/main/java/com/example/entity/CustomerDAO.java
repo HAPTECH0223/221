@@ -9,30 +9,51 @@ import java.util.Optional;
 
 public class CustomerDAO implements DAO<Customer> {
 
+    /* -------------------------------------------------
+       Ensure table exists (safe for class project)
+       ------------------------------------------------- */
+    public void ensureTable() {
+        String sql =
+                "CREATE TABLE HD_Customer (" +
+                        "Customer_ID INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, " +
+                        "Customer_First_Name VARCHAR(100), " +
+                        "Customer_Last_Name VARCHAR(100), " +
+                        "Customer_Email VARCHAR(150)" +
+                        ")";
+
+        try (Connection c = DB.getConnection();
+             Statement s = c.createStatement()) {
+
+            s.executeUpdate(sql);
+
+        } catch (SQLException e) {
+            // Table already exists → ignore
+        }
+    }
+
     @Override
     public Optional<Customer> get(int id) {
-        DB db = DB.getInstance();
+        ensureTable();
 
-        try {
-            String sql = "SELECT * FROM HD_Customer WHERE Customer_ID=?";
-            PreparedStatement stmt = db.getPreparedStatement(sql);
-            stmt.setInt(1, id);
+        String sql = "SELECT * FROM HD_Customer WHERE Customer_ID=?";
 
-            ResultSet rs = stmt.executeQuery();
-            Customer customer = null;
+        try (Connection c = DB.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                customer = new Customer(
+                Customer customer = new Customer(
                         rs.getInt("Customer_ID"),
                         rs.getString("Customer_First_Name"),
                         rs.getString("Customer_Last_Name"),
-                        rs.getString("Customer_Email")
+                        rs.getString("email")
                 );
+                return Optional.of(customer);
             }
 
-            rs.close();
-            stmt.close();
-            return Optional.ofNullable(customer);
+            return Optional.empty();
 
         } catch (SQLException ex) {
             System.err.println(ex.toString());
@@ -42,49 +63,49 @@ public class CustomerDAO implements DAO<Customer> {
 
     @Override
     public List<Customer> getAll() {
-        DB db = DB.getInstance();
+        ensureTable();
         List<Customer> customers = new ArrayList<>();
 
-        try {
-            String sql = "SELECT * FROM HD_Customer";
-            ResultSet rs = db.executeQuery(sql);
+        String sql = "SELECT * FROM HD_Customer";
+
+        try (Connection c = DB.getConnection();
+             Statement s = c.createStatement();
+             ResultSet rs = s.executeQuery(sql)) {
 
             while (rs.next()) {
                 customers.add(new Customer(
                         rs.getInt("Customer_ID"),
                         rs.getString("Customer_First_Name"),
                         rs.getString("Customer_Last_Name"),
-                        rs.getString("Customer_Email")
+                        rs.getString("email")
                 ));
             }
 
-            rs.close();
-            return customers;
-
         } catch (SQLException ex) {
             System.err.println(ex.toString());
-            return customers;
         }
+
+        return customers;
     }
 
     // ✅ INSERT — NO ID, DERBY HANDLES IT
     @Override
     public void insert(Customer customer) {
-        DB db = DB.getInstance();
+        ensureTable();
 
-        try {
-            String sql =
-                    "INSERT INTO HD_Customer " +
-                            "(Customer_First_Name, Customer_Last_Name, Customer_Email) " +
-                            "VALUES (?, ?, ?)";
+        String sql =
+                "INSERT INTO HD_Customer " +
+                        "(Customer_First_Name, Customer_Last_Name, email) " +
+                        "VALUES (?, ?, ?)";
 
-            PreparedStatement stmt = db.getPreparedStatement(sql);
-            stmt.setString(1, customer.getFirstName());
-            stmt.setString(2, customer.getLastName());
-            stmt.setString(3, customer.getEmail());
+        try (Connection c = DB.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
 
-            stmt.executeUpdate();
-            stmt.close();
+            ps.setString(1, customer.getFirstName());
+            ps.setString(2, customer.getLastName());
+            ps.setString(3, customer.getEmail());
+
+            ps.executeUpdate();
 
         } catch (SQLException ex) {
             System.err.println(ex.toString());
@@ -93,22 +114,22 @@ public class CustomerDAO implements DAO<Customer> {
 
     @Override
     public void update(Customer customer) {
-        DB db = DB.getInstance();
+        ensureTable();
 
-        try {
-            String sql =
-                    "UPDATE HD_Customer SET " +
-                            "Customer_First_Name=?, Customer_Last_Name=?, Customer_Email=? " +
-                            "WHERE Customer_ID=?";
+        String sql =
+                "UPDATE HD_Customer SET " +
+                        "Customer_First_Name=?, Customer_Last_Name=?, Customer_Email=? " +
+                        "WHERE Customer_ID=?";
 
-            PreparedStatement stmt = db.getPreparedStatement(sql);
-            stmt.setString(1, customer.getFirstName());
-            stmt.setString(2, customer.getLastName());
-            stmt.setString(3, customer.getEmail());
-            stmt.setInt(4, customer.getID());
+        try (Connection c = DB.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
 
-            stmt.executeUpdate();
-            stmt.close();
+            ps.setString(1, customer.getFirstName());
+            ps.setString(2, customer.getLastName());
+            ps.setString(3, customer.getEmail());
+            ps.setInt(4, customer.getID());
+
+            ps.executeUpdate();
 
         } catch (SQLException ex) {
             System.err.println(ex.toString());
@@ -117,15 +138,15 @@ public class CustomerDAO implements DAO<Customer> {
 
     @Override
     public void delete(Customer customer) {
-        DB db = DB.getInstance();
+        ensureTable();
 
-        try {
-            String sql = "DELETE FROM HD_Customer WHERE Customer_ID=?";
-            PreparedStatement stmt = db.getPreparedStatement(sql);
-            stmt.setInt(1, customer.getID());
+        String sql = "DELETE FROM HD_Customer WHERE Customer_ID=?";
 
-            stmt.executeUpdate();
-            stmt.close();
+        try (Connection c = DB.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+
+            ps.setInt(1, customer.getID());
+            ps.executeUpdate();
 
         } catch (SQLException ex) {
             System.err.println(ex.toString());
@@ -133,19 +154,21 @@ public class CustomerDAO implements DAO<Customer> {
     }
     @Override
     public List<String> getColumnNames() {
-        DB db = DB.getInstance();
+        ensureTable();
         List<String> headers = new ArrayList<>();
 
-        try {
-            String sql = "SELECT * FROM HD_Customer WHERE Customer_ID = -1";
-            ResultSet rs = db.executeQuery(sql);
+        String sql = "SELECT * FROM HD_Customer WHERE Customer_ID = -1";
+
+        try (Connection c = DB.getConnection();
+             Statement s = c.createStatement();
+             ResultSet rs = s.executeQuery(sql)) {
+
             ResultSetMetaData meta = rs.getMetaData();
 
             for (int i = 1; i <= meta.getColumnCount(); i++) {
                 headers.add(meta.getColumnLabel(i));
             }
 
-            rs.close();
         } catch (SQLException ex) {
             System.err.println(ex.toString());
         }

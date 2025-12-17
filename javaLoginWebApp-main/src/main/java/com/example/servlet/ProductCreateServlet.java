@@ -19,7 +19,7 @@ public class ProductCreateServlet extends HttpServlet {
             throws ServletException, IOException {
 
         req.setAttribute("products", dao.getAll());
-        req.getRequestDispatcher("products.jsp").forward(req, resp);
+        req.getRequestDispatcher("product_read.jsp").forward(req, resp);
     }
 
     @Override

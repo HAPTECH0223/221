@@ -1,0 +1,21 @@
+# Maven build artifacts
+target/
+
+# Derby database files
+derby.log
+shoestoredb/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Compiled class files
+*.class

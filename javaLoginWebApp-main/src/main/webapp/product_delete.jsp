@@ -13,9 +13,9 @@
 <body>
 <h2>Delete Product</h2>
 
-<p><a href="<c:url value='/product_read.jsp' />">Back to list</a></p>
+<p><a href="<c:url value='/product/read' />">Back to list</a></p>
 
-<form action="<c:url value='/product_delete.jsp' />" method="post">
+<form action="<c:url value='/deleteProduct' />" method="post">
     Select Product ID:
     <select name="id" required>
         <option value="">-- choose --</option>

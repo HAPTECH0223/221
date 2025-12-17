@@ -1,8 +1,0 @@
-com\example\LoginServlet.class
-com\example\LogoutServlet.class
-com\example\ShoeProductServlet.class
-entity\Customer.class
-entity\DAO.class
-entity\CustomerDAO.class
-com\example\CustomerServlet.class
-core\DB.class

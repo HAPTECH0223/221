@@ -13,19 +13,19 @@
 <ul>
     <li>
         <a href="<%= request.getContextPath() %>/product_create.jsp">
-            Order Shoes
+            Create Product
         </a>
     </li>
 
     <li>
-        <a href="<%= request.getContextPath() %>/customers.jsp">
+        <a href="<%= request.getContextPath() %>/customers">
             Find Customers
         </a>
     </li>
 
     <li>
-        <a href="<%= request.getContextPath() %>/product_read.jsp">
-            Find Orders
+        <a href="<%= request.getContextPath() %>/product/read">
+            View Products
         </a>
     </li>
 </ul>

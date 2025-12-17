@@ -44,7 +44,10 @@ public class DB {
     }
 
     public static Connection getConnection() throws SQLException {
-        return getInstance().mConnection;
+        // Return a NEW connection each time, not the singleton's connection
+        // This allows try-with-resources to close connections without breaking the app
+        getInstance(); // Ensure DB is initialized and migrated
+        return DriverManager.getConnection(DB_URL);
     }
 
     /**

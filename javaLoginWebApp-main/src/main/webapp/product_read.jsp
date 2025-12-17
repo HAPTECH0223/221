@@ -39,9 +39,9 @@
             <td>${p.size}</td>
             <td>${p.price}</td>
             <td>
-                <a href="<c:url value='/product_update.jsp'><c:param name='id' value='${p.productId}'/></c:url>">Update</a>
+                <a href="<c:url value='/product/update'><c:param name='id' value='${p.productId}'/></c:url>">Update</a>
                 |
-                <form action="<c:url value='/product_delete.jsp'/>" method="post" style="display:inline;">
+                <form action="<c:url value='/deleteProduct'/>" method="post" style="display:inline;">
                     <input type="hidden" name="id" value="${p.productId}">
                     <button type="submit">Delete</button>
                 </form>

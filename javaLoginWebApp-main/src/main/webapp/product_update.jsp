@@ -13,10 +13,10 @@
 <body>
 <h2>Update Product</h2>
 
-<p><a href="<c:url value='/product_read.jsp' />">Back to list</a></p>
+<p><a href="<c:url value='/product/read' />">Back to list</a></p>
 
 <!-- Step 1: pick an ID (GET) -->
-<form action="<c:url value='/product_update.jsp' />" method="get">
+<form action="<c:url value='/product/update' />" method="get">
     Select Product ID:
     <select name="id" required>
         <option value="">-- choose --</option>
@@ -31,7 +31,7 @@
 
 <!-- Step 2: update (POST) -->
 <c:if test="${not empty selectedProduct}">
-    <form action="<c:url value='/product_update.jsp' />" method="post">
+    <form action="<c:url value='/product/update' />" method="post">
         <input type="hidden" name="id" value="${selectedProduct.productId}">
 
         Name: <input name="name" value="${selectedProduct.name}" required><br>

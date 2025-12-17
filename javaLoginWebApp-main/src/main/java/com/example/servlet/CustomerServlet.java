@@ -57,7 +57,7 @@ public class CustomerServlet extends HttpServlet {
         }
 
         // Redirect to avoid form resubmission
-        response.sendRedirect(request.getContextPath() + "/customers.jsp");
+        response.sendRedirect(request.getContextPath() + "/customers");
     }
 }
 
